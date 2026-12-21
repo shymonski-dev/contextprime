@@ -25,7 +25,7 @@ risk_classification:
   last_review_date: "2026-02-20"
 
 controls:
-  transparency_notice_file: "src/api/static/index.html"
+  transparency_notice_file: "contextprime/api/static/index.html"
   literacy_register_file: "compliance/artificial_intelligence_literacy_register.csv"
   incident_process_file: "compliance/incident_and_serious_event_process.md"
   release_checklist_file: "../PRODUCTION_ROLLOUT_CHECKLIST_2026-02-20.md"

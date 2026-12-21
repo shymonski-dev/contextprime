@@ -25,12 +25,18 @@ fi
 
 if rg -n --hidden --glob '!.git' -S \
   '(jwt_support_legacy_token_fallback|SECURITY__JWT_SUPPORT_LEGACY_TOKEN_FALLBACK)' \
-  doctags_rag/src doctags_rag/tests >/dev/null; then
+  doctags_rag/contextprime doctags_rag/tests >/dev/null; then
   echo "ERROR: legacy signed token fallback settings are still present."
   rg -n --hidden --glob '!.git' -S \
     '(jwt_support_legacy_token_fallback|SECURITY__JWT_SUPPORT_LEGACY_TOKEN_FALLBACK)' \
-    doctags_rag/src doctags_rag/tests || true
+    doctags_rag/contextprime doctags_rag/tests || true
   exit 1
+else
+  legacy_scan_status=$?
+  if [[ "$legacy_scan_status" -ne 1 ]]; then
+    echo "ERROR: legacy signed token fallback scanner error (rg exit status ${legacy_scan_status})." >&2
+    exit 1
+  fi
 fi
 
 if rg -n --hidden --glob '!.git' -S \
