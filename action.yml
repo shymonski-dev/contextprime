@@ -73,7 +73,7 @@ runs:
         fi
 
         python -m pip install --upgrade pip
-        python -m pip install pip-audit pyyaml
+        python -m pip install pip-audit pyyaml 'setuptools>=84.1.0'
 
         if [[ "${{ inputs.install-project-dependencies }}" == "true" ]]; then
           python -m pip install -r "${root}/doctags_rag/requirements.txt"
@@ -98,6 +98,7 @@ runs:
       run: |
         set -euo pipefail
         root="${{ github.action_path }}"
+        python -c "from importlib.metadata import version; print('setuptools ' + version('setuptools'))"
         "${root}/run_security_release_gate.sh"
 
     - name: Run readiness gate
