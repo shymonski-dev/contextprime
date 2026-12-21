@@ -2,7 +2,7 @@
 
 **Ultimate RAG combining IBM structure preservation with Microsoft cross-document intelligence for advanced agentic reasoning**
 
-[![Python](https://img.shields.io/badge/Python-3.8%2B-blue)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-blue)](https://www.python.org/)
 [![Code](https://img.shields.io/badge/Code-35,680%20lines-green)](FINAL_SYSTEM_REPORT.md)
 [![Status](https://img.shields.io/badge/Status-Release%20Validation%20Pending-yellow)](RELEASE_READINESS_REPORT_2026-02-20.md)
 [![Tests](https://img.shields.io/badge/Tests-408%2B-brightgreen)](doctags_rag/tests/)
@@ -11,7 +11,7 @@
 
 ## GitHub Marketplace Action
 
-This repository now includes a publish-ready GitHub action at `/Volumes/SSD2/SUPER_RAG/action.yml`.
+This repository includes a GitHub Action defined in [`action.yml`](action.yml).
 
 Quick usage:
 
