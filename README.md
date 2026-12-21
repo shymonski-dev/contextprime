@@ -436,12 +436,12 @@ agents:
 ## 🏗️ System Requirements
 
 ### Minimum
-- Python 3.8+
+- Python 3.11+ for the installable package
 - 8GB RAM
 - 10GB disk space
 
 ### Recommended
-- Python 3.10+
+- Python 3.11 or later
 - 16GB+ RAM
 - 50GB+ disk space
 - GPU for OCR/embeddings (optional)
@@ -731,19 +731,11 @@ See:
 
 ---
 
-## 🎉 Status
+## Development status
 
-**Production-ready — all phases implemented, 408+ tests passing, CrawlPrime web RAG live**
+ContextPrime is a research implementation of document and web retrieval, with standalone web orchestration in [CrawlPrime](https://github.com/shymonski-dev/crawlprime). The installable Python package requires Python 3.11 or newer.
 
-- All 8 phases fully implemented (document RAG + web RAG)
-- 35,680+ lines of production code
-- 67+ modules, 408+ tests (373 unit, 35 integration)
-- Zero mocked functionality
-- Comprehensive documentation
-- Legal RAG enhancements: context-first prompts, CoT reasoning, legal DocTag types, cross-reference edges, legal metadata schema
-- CrawlPrime: standalone web RAG with async ingest API, TTL job store, env-based auth
-
-See [FINAL_SYSTEM_REPORT.md](FINAL_SYSTEM_REPORT.md) for detailed analysis.
+**Full release validation is pending.** The February 2026 [readiness report](RELEASE_READINESS_REPORT_2026-02-20.md) and [system report](FINAL_SYSTEM_REPORT.md) are historical snapshots, not results for the current checkout. In the 18 December 2026 maintenance review, 10 selected offline tests passed on Python 3.12. A broader check identified a stale API-model import. Full Docker-backed checks and the live smoke check were not run. Do not treat the offline results as a production-readiness certification.
 
 ---
 
