@@ -733,6 +733,7 @@ ContextPrime is a research implementation of document and web retrieval, with st
 
 - On 22 December, [the API schema repair](https://github.com/shymonski-dev/contextprime/pull/19) passed 51 targeted tests using isolated Neo4j and Qdrant services; readiness and OpenAPI returned HTTP 200.
 - [The Marketplace workflow update](https://github.com/shymonski-dev/contextprime/pull/20) passed hosted smoke checks. Those checks skip installation of the full application dependencies.
+- [The web provenance repair](https://github.com/shymonski-dev/contextprime/pull/24) preserves the exact source URL for newly ingested content. Ten ingestion tests and controlled crawl, storage and retrieval checks using real isolated databases passed; the existing indexed data has not been migrated, and no live synthesis was tested.
 - [The OCR/PDF dependency candidate](https://github.com/shymonski-dev/contextprime/pull/22) resolves the conflicting pins on Linux x86-64 and passed isolated real OCR tests. [A separate scanned-PDF fallback candidate](https://github.com/shymonski-dev/contextprime/pull/23) passed 50 processing and regression tests. Both remain drafts; the full application installation and complete dependency security validation are outstanding.
 
 The complete stable test suite and live provider-backed end-to-end paths have not been verified for the current release. These targeted results are not production-readiness certification.
