@@ -355,6 +355,17 @@ class DocumentIngestionPipeline:
         self._qdrant_collection_ready = True
         self._embedding_dim = vector_dim
 
+    @staticmethod
+    def _web_source_url(result: ProcessingResult) -> Optional[str]:
+        """Preserve the original web URL rather than reconstructing it from a Path."""
+        if (result.metadata or {}).get("source_type") != "web":
+            return None
+        parsed_metadata = result.parsed_doc.metadata if result.parsed_doc else {}
+        url = (parsed_metadata or {}).get("url")
+        if isinstance(url, str) and url.startswith(("http://", "https://")):
+            return url
+        return None
+
     def _build_document_properties(
         self,
         result: ProcessingResult,
@@ -369,10 +380,11 @@ class DocumentIngestionPipeline:
             "parsed": parsed_metadata,
         }
 
+        source_url = self._web_source_url(result)
         props: Dict[str, Any] = {
             "doc_id": doc.doc_id,
             "title": doc.title,
-            "source_path": str(result.file_path),
+            "source_path": source_url or str(result.file_path),
             "num_chunks": len(result.chunks or []),
             "num_tags": len(doc.tags) if doc else 0,
             "num_elements": result.metadata.get("num_elements"),
@@ -380,6 +392,9 @@ class DocumentIngestionPipeline:
             "metadata": metadata,
             "processed_at": datetime.now(UTC).isoformat(),
         }
+
+        if source_url:
+            props["source_url"] = source_url
 
         # Attach legal version/amendment metadata when provided (Step 5)
         if legal_metadata is not None:
@@ -402,7 +417,8 @@ class DocumentIngestionPipeline:
         payloads: List[Dict[str, Any]] = []
         truncate_at = self.config.chunk_text_truncate
         store_text = self.config.store_chunk_text
-        source_path = str(result.file_path)
+        source_url = self._web_source_url(result)
+        source_path = source_url or str(result.file_path)
 
         embeddings_list = list(embedding_vectors or [])
 
@@ -424,6 +440,9 @@ class DocumentIngestionPipeline:
                 "context": chunk.context or {},
                 "source_path": source_path,
             }
+
+            if source_url:
+                chunk_dict["source_url"] = source_url
 
             if embeddings_list and index < len(embeddings_list):
                 chunk_dict["embedding"] = list(embeddings_list[index])
@@ -472,6 +491,9 @@ class DocumentIngestionPipeline:
                 "context": context,
                 **legal_payload,
             }
+
+            if chunk.get("source_url"):
+                metadata["source_url"] = chunk["source_url"]
 
             if chunk.get("content"):
                 metadata["text"] = chunk["content"]
