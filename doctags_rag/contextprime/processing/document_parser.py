@@ -89,8 +89,6 @@ class PDFParser:
             else:
                 parsed = self._parse_with_pypdf2(file_path)
 
-            return parsed
-
         except Exception as e:
             logger.error(f"PDF parsing failed: {e}")
             # Fallback to OCR if text extraction fails
@@ -98,6 +96,14 @@ class PDFParser:
                 logger.info("Falling back to OCR for PDF processing")
                 return self._parse_with_ocr(file_path)
             raise
+
+        # Image-only PDFs may parse normally but contain no extractable text.
+        # Fall back once, outside the text-parser exception handler, so an OCR
+        # failure is not swallowed or retried as a text-parser failure.
+        if self.ocr_engine is not None and not parsed.text.strip():
+            logger.info("PDF has no extractable text; falling back to OCR")
+            return self._parse_with_ocr(file_path)
+        return parsed
 
     def _parse_with_pdfplumber(self, file_path: Path) -> ParsedDocument:
         """Parse PDF using pdfplumber (better structure preservation)."""
