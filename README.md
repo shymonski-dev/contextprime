@@ -1,11 +1,10 @@
-# Contextprime
+# ContextPrime
 
-**Ultimate RAG combining IBM structure preservation with Microsoft cross-document intelligence for advanced agentic reasoning**
+**Research implementation of retrieval-augmented generation for structured documents and knowledge graphs.**
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-blue)](https://www.python.org/)
-[![Code](https://img.shields.io/badge/Code-35,680%20lines-green)](FINAL_SYSTEM_REPORT.md)
 [![Status](https://img.shields.io/badge/Status-Release%20Validation%20Pending-yellow)](RELEASE_READINESS_REPORT_2026-02-20.md)
-[![Tests](https://img.shields.io/badge/Tests-408%2B-brightgreen)](doctags_rag/tests/)
+[![Marketplace smoke](https://github.com/shymonski-dev/contextprime/actions/workflows/marketplace-action-smoke.yml/badge.svg)](https://github.com/shymonski-dev/contextprime/actions/workflows/marketplace-action-smoke.yml)
 
 ---
 
@@ -24,7 +23,9 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./
         with:
           run-security-gate: "true"
@@ -55,7 +56,7 @@ Marketplace release steps:
 
 **ContextPrime** is a universal RAG platform for structured content — documents and web pages. It provides all shared retrieval, ingestion, and agentic infrastructure.
 
-**[CrawlPrime](crawl_prime/README.md)** is a standalone web RAG service built on ContextPrime. It exposes web ingestion as an async API with job tracking and provides a dedicated pipeline for web-first deployments.
+**[CrawlPrime](https://github.com/shymonski-dev/crawlprime)** is a standalone web RAG service built on ContextPrime. It exposes web ingestion as an async API with job tracking and provides a dedicated pipeline for web-first deployments.
 
 ContextPrime implements:
 
@@ -64,23 +65,23 @@ ContextPrime implements:
 - **RAPTOR**: Hierarchical recursive summarization for multi-level retrieval
 - **Agentic Architecture**: Self-improving system with reinforcement learning
 
-### System Stats
-- **35,680** lines of production Python code
-- **67** modules across 9 major components
-- **408+** comprehensive tests (373 unit + 35 integration)
-- **10** working demo scripts
-- **0** mocked functionality
+### Validation scope
+The February 2026 [system report](FINAL_SYSTEM_REPORT.md) records historical code and test counts. Current evidence includes isolated unit tests and targeted real-service integration checks; see [Development status](#development-status). The Marketplace smoke workflow is deliberately narrower than a full application installation or test suite.
 
 ---
 
 ## 🚀 Quick Start
 
+> **Known installation limitation (22 December 2026):** on Linux x86-64, the current full requirements have an OCR/PDF dependency conflict. [Draft #22](https://github.com/shymonski-dev/contextprime/pull/22) resolves the version constraints in an isolated candidate, but the complete installation and security audit are not verified. The following commands describe the intended workflow; do not assume a fresh install succeeds on current `main`.
+
 ```bash
 # 1. Navigate to project
 cd doctags_rag
 
-# 2. Install dependencies
-pip install -r requirements.txt
+# 2. Create an isolated environment and install dependencies
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 
 # 3. Download models
 python -m spacy download en_core_web_lg
@@ -92,7 +93,7 @@ docker-compose up -d neo4j qdrant
 
 # 5. Run tests
 cd doctags_rag
-venv/bin/python -m pytest tests/ -v
+python -m pytest tests/ -v
 
 # 6. Try demos
 python scripts/demo_processing.py
@@ -251,13 +252,15 @@ print(f"Ingested {report.chunks_ingested} chunks from web")
 
 ## 🧪 Testing
 
+Activate the project virtual environment before running these commands.
+
 ```bash
 # Unit tests (no Docker needed)
 cd doctags_rag
-venv/bin/python -m pytest tests/ --ignore=tests/integration -v
+python -m pytest tests/ --ignore=tests/integration -v
 
 # Integration tests (requires Docker — Qdrant + Neo4j)
-venv/bin/python -m pytest tests/ -m integration -v
+python -m pytest tests/ -m integration -v
 
 # Stable full suite from repository root
 cd ..
@@ -268,10 +271,10 @@ cd ..
 
 # Run specific test suite
 cd doctags_rag
-venv/bin/python -m pytest tests/test_agents.py -v
+python -m pytest tests/test_agents.py -v
 
 # Run with coverage
-venv/bin/python -m pytest tests/ --cov=contextprime --cov-report=html
+python -m pytest tests/ --cov=contextprime --cov-report=html
 ```
 
 Test coverage:
@@ -472,6 +475,9 @@ Both scripts provide comprehensive system diagnostics, dependency checking, and 
 ## 📦 Installation
 
 ### Standard Installation
+
+See the known installation limitation under Quick Start above before running the full manifest. Use a Python 3.11+ virtual environment.
+
 ```bash
 pip install -r doctags_rag/requirements.txt
 ```
@@ -551,19 +557,7 @@ includes a dark-mode toggle that remembers your preference.
 
 ### ARM64 OCR Support
 
-PaddleOCR/PaddlePaddle are skipped in the default ARM64 image to avoid lengthy builds. To enable OCR in an
-ARM64 container:
-
-```bash
-# Install Paddle deps inside the running app container
-docker compose --env-file doctags_rag/.env exec app pip install "paddlepaddle==3.2.0" "paddleocr==2.7.0"
-
-# Restart the app service afterward
-docker compose --env-file doctags_rag/.env restart app
-```
-
-Alternatively, switch the pipeline to the Tesseract engine (`enable_ocr=false` or `ocr_engine='tesseract'`)
-when PaddleOCR is unavailable.
+PaddleOCR/PaddlePaddle are skipped in the default ARM64 image. A compatible manual installation and complete ARM64 OCR validation are still pending. Do not install the old PaddleOCR 2.7 pin over the pinned PDF library. The Tesseract engine is available when its system binary and Python wrapper are installed and the engine is configured; setting `enable_ocr=False` disables OCR rather than selecting Tesseract.
 
 The app container reads environment variables from `doctags_rag/.env`. Set
 your `OPENAI_API_KEY` and strong infrastructure secrets there before booting the
@@ -735,7 +729,14 @@ See:
 
 ContextPrime is a research implementation of document and web retrieval, with standalone web orchestration in [CrawlPrime](https://github.com/shymonski-dev/crawlprime). The installable Python package requires Python 3.11 or newer.
 
-**Full release validation is pending.** The February 2026 [readiness report](RELEASE_READINESS_REPORT_2026-02-20.md) and [system report](FINAL_SYSTEM_REPORT.md) are historical snapshots, not results for the current checkout. In the 18 December 2026 maintenance review, 10 selected offline tests passed on Python 3.12. A broader check identified a stale API-model import. Full Docker-backed checks and the live smoke check were not run. Do not treat the offline results as a production-readiness certification.
+**Full release validation is pending.** The February 2026 [readiness report](RELEASE_READINESS_REPORT_2026-02-20.md) and [system report](FINAL_SYSTEM_REPORT.md) are historical snapshots, not current results.
+
+- On 22 December, [the API schema repair](https://github.com/shymonski-dev/contextprime/pull/19) passed 51 targeted tests using isolated Neo4j and Qdrant services; readiness and OpenAPI returned HTTP 200.
+- [The Marketplace workflow update](https://github.com/shymonski-dev/contextprime/pull/20) passed hosted smoke checks. Those checks skip installation of the full application dependencies.
+- [The web provenance repair](https://github.com/shymonski-dev/contextprime/pull/24) preserves the exact source URL for newly ingested content. Ten ingestion tests and controlled crawl, storage and retrieval checks using real isolated databases passed; the existing indexed data has not been migrated, and no live synthesis was tested.
+- [The OCR/PDF dependency candidate](https://github.com/shymonski-dev/contextprime/pull/22) resolves the conflicting pins on Linux x86-64 and passed isolated real OCR tests. [A separate scanned-PDF fallback candidate](https://github.com/shymonski-dev/contextprime/pull/23) passed 50 processing and regression tests. Both remain drafts; the full application installation and complete dependency security validation are outstanding.
+
+The complete stable test suite and live provider-backed end-to-end paths have not been verified for the current release. These targeted results are not production-readiness certification.
 
 ---
 
