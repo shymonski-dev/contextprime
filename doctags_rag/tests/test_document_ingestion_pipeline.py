@@ -317,3 +317,35 @@ def test_no_legal_keys_without_legal_metadata():
     for inserted_batch in qdrant.inserted:
         for vector_point in inserted_batch["vectors"]:
             assert "in_force_from" not in vector_point.metadata
+
+def test_preserve_exact_web_source_url_and_local_path():
+    qdrant = FakeQdrantManager()
+    graph = FakeGraphIngestor()
+    pipeline = DocumentIngestionPipeline(
+        embeddings_model=DummyEmbedder(),
+        processing_pipeline=SimpleNamespace(),
+        qdrant_manager=qdrant,
+        graph_ingestor=graph,
+        config=DocumentIngestionConfig(),
+    )
+    url = "https://example.com/a//b?q=a%2Fb&value=1#heading"
+    web = build_processing_result()
+    web.file_path = Path(f"web://{url}")
+    web.metadata["source_type"] = "web"
+    web.parsed_doc.metadata = {"source": "web", "url": url}
+    assert str(web.file_path) != url
+    assert pipeline.ingest_processing_results([web]).processed_documents == 1
+    doc, chunks = graph.calls[0]
+    payload = qdrant.inserted[0]["vectors"][0].metadata
+    for properties in (doc, chunks[0], payload):
+        assert properties["source_url"] == url
+        assert properties["source_path"] == url
+
+    local = build_processing_result()
+    local.parsed_doc.metadata["url"] = url  # Not a web source.
+    assert pipeline.ingest_processing_results([local]).processed_documents == 1
+    doc, chunks = graph.calls[1]
+    payload = qdrant.inserted[1]["vectors"][0].metadata
+    for properties in (doc, chunks[0], payload):
+        assert "source_url" not in properties
+        assert properties["source_path"] == "doc1.txt"
