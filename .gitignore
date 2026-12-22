@@ -179,6 +179,8 @@ config/secrets.yaml
 
 # Large model files
 models/
+# The API schema package is source code, not model data.
+!/doctags_rag/contextprime/api/models/
 checkpoints/
 /embeddings/
 
